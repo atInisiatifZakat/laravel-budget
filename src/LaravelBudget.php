@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Inisiatif\LaravelBudget;
 
 use Webmozart\Assert\Assert;
+use Illuminate\Support\Carbon;
 use Inisiatif\LaravelBudget\Models\Budget;
 use Inisiatif\LaravelBudget\Models\BudgetModel;
 
@@ -12,6 +13,9 @@ final class LaravelBudget
 {
     /** @var class-string<BudgetModel> */
     private static string $modelClass = Budget::class;
+
+    /** @var (callable(): int)|null */
+    private static $currentYearResolver = null;
 
     public static function getBudgetModel(): BudgetModel
     {
@@ -111,6 +115,37 @@ final class LaravelBudget
     public static function getVersionJsonColumnPath(): ?string
     {
         return self::getBudgetConfig()->getVersionJsonColumnPath();
+    }
+
+    public static function isBackYearEnabled(): bool
+    {
+        return (bool) \config('budget.back_year', false);
+    }
+
+    /**
+     * @param  (callable(): int)|null  $resolver
+     */
+    public static function resolveCurrentYearUsing(?callable $resolver): void
+    {
+        self::$currentYearResolver = $resolver;
+    }
+
+    public static function getCurrentYear(): int
+    {
+        if (self::$currentYearResolver !== null) {
+            return (int) (self::$currentYearResolver)();
+        }
+
+        if (self::isBackYearEnabled()) {
+            return self::getBackYear();
+        }
+
+        return Carbon::now()->year;
+    }
+
+    public static function getBackYear(): int
+    {
+        return Carbon::now()->year - 1;
     }
 
     public static function routes(): void

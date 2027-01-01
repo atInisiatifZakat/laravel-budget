@@ -60,4 +60,10 @@ return [
      * Disable or enable timestamps in model
      */
     'model_uses_timestamps' => true,
+
+    /**
+     * Jika true, current budget memakai tahun sebelumnya.
+     * Berguna saat anggaran tahun berjalan belum tersedia.
+     */
+    'back_year' => env('LARAVEL_BUDGET_BACK_YEAR', false),
 ];

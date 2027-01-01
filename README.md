@@ -166,8 +166,11 @@ LaravelBudget::routes();
     GET /api/budget/current
     GET /api/budget/current?code=CODE001
     GET /api/budget/current?description=Foo
+    GET /api/budget/current?back_year=1
     ```
    Anda dapat menambahkan parameter `limit` untuk menambah jumlah data yang di keluarkan, default value adalah `15`
+
+   Parameter `back_year=1` menampilkan anggaran tahun sebelumnya. Perilaku yang sama juga bisa diaktifkan lewat config `budget.back_year` atau env `LARAVEL_BUDGET_BACK_YEAR=true`.
 
 3. Menampilakn satu budget menggunakan `code` atau `id`
 
