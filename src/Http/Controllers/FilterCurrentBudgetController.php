@@ -12,9 +12,15 @@ final class FilterCurrentBudgetController
 {
     public function index(Request $request): FilterBudgetResponse
     {
-        $paginator = LaravelBudget::getBudgetModel()
-            ->newQuery()
-            ->whereCurrentVersion()
+        $builder = LaravelBudget::getBudgetModel()->newQuery();
+
+        if ($request->boolean('back_year')) {
+            $builder->whereBackYearVersion();
+        } else {
+            $builder->whereCurrentVersion();
+        }
+
+        $paginator = $builder
             ->whereLike(LaravelBudget::getCodeColumnName(), (string) $request->string('code'))
             ->whereLike(LaravelBudget::getDescriptionColumnName(), (string) $request->string('description'))
             ->cursorPaginate($request->integer('limit'))

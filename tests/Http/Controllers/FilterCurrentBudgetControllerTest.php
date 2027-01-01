@@ -15,6 +15,13 @@ final class FilterCurrentBudgetControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        LaravelBudget::resolveCurrentYearUsing(null);
+
+        parent::tearDown();
+    }
+
     public function test_can_filter_current_budget(): void
     {
         BudgetFactory::new([
@@ -94,5 +101,54 @@ final class FilterCurrentBudgetControllerTest extends TestCase
 
         $this->assertCount(2, $response->json('data'));
         $this->assertSame($budget[0]->getVersion(), $response->json('data.0.version'));
+    }
+
+    public function test_can_filter_back_year_budget_using_query(): void
+    {
+        BudgetFactory::new([
+            LaravelBudget::getVersionColumnName() => now()->year,
+        ])->count(2)->create();
+        BudgetFactory::new([
+            LaravelBudget::getVersionColumnName() => now()->subYear()->year,
+        ])->count(2)->create();
+
+        $response = $this->getJson('/budget/current?back_year=1')->assertSuccessful();
+
+        $this->assertCount(2, $response->json('data'));
+        $this->assertEquals(now()->subYear()->year, $response->json('data.0.version'));
+    }
+
+    public function test_can_filter_back_year_budget_using_config(): void
+    {
+        config()->set('budget.back_year', true);
+
+        BudgetFactory::new([
+            LaravelBudget::getVersionColumnName() => now()->year,
+        ])->count(2)->create();
+        BudgetFactory::new([
+            LaravelBudget::getVersionColumnName() => now()->subYear()->year,
+        ])->count(2)->create();
+
+        $response = $this->getJson('/budget/current')->assertSuccessful();
+
+        $this->assertCount(2, $response->json('data'));
+        $this->assertEquals(now()->subYear()->year, $response->json('data.0.version'));
+    }
+
+    public function test_can_filter_current_budget_using_year_resolver(): void
+    {
+        LaravelBudget::resolveCurrentYearUsing(static fn (): int => now()->subYear()->year);
+
+        BudgetFactory::new([
+            LaravelBudget::getVersionColumnName() => now()->year,
+        ])->count(2)->create();
+        BudgetFactory::new([
+            LaravelBudget::getVersionColumnName() => now()->subYear()->year,
+        ])->count(2)->create();
+
+        $response = $this->getJson('/budget/current')->assertSuccessful();
+
+        $this->assertCount(2, $response->json('data'));
+        $this->assertEquals(now()->subYear()->year, $response->json('data.0.version'));
     }
 }

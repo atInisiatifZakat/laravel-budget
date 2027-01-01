@@ -31,7 +31,12 @@ final class BudgetQueryBuilder extends Builder
 
     public function whereCurrentVersion(): self
     {
-        return $this->where(LaravelBudget::getVersionColumnEloquentName(), now()->year);
+        return $this->where(LaravelBudget::getVersionColumnEloquentName(), LaravelBudget::getCurrentYear());
+    }
+
+    public function whereBackYearVersion(): self
+    {
+        return $this->where(LaravelBudget::getVersionColumnEloquentName(), LaravelBudget::getBackYear());
     }
 
     public function whereVersion(int|string|null $value = null, $operator = '=', $boolean = 'and'): self
